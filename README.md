@@ -54,10 +54,11 @@ py -3 -B -m unittest discover -s tests -v
 
 Tests use disposable local data; native UI tests require a Windows desktop with Tk. When opening an issue, include your Python version, Windows version, steps to reproduce, and expected versus observed behavior. Use fictional research data in examples and redact private names, URLs, and file paths. For a proposed change, include a test or reproducible check.
 
-## License and credit
+## License
 
-Original concept: **Haseeb Akbar**. The app's original code and documentation are available under the [MIT License](LICENSE). Retain the copyright and permission notice in copies or substantial portions. A link back to the original project is appreciated, not required. Bundled fonts retain their own terms; see [assets/fonts](assets/fonts) for the notices.
+Original application code and documentation are available under the [MIT No Attribution License (MIT-0)](LICENSE). Anyone may use, copy, modify, distribute, or sell the original code without asking permission or providing attribution. Created by Haseeb Akbar.
 
+Bundled fonts remain under their own licenses; see [assets/fonts](assets/fonts).
 
 ### Rebuild the executable (developers only)
 
