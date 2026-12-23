@@ -7,9 +7,9 @@ from tkinter import filedialog, messagebox, ttk
 from uuid import uuid4
 import webbrowser
 
-from apps.capture.store import capture_lock, load_captures
-from hos.shell import AppSpec, button, caption, hover_rows, popup_menu
-from hos.theme import BG, BODY, FIELD, INK, INPUT_BORDER, MUTED, SELECT, SURFACE
+from research_desk.captures import capture_lock, load_captures
+from research_desk.ui import AppInfo, button, caption, hover_rows, popup_menu
+from research_desk.theme import BG, BODY, FIELD, INK, INPUT_BORDER, MUTED, SELECT, SURFACE
 from .store import RELATIONS, load_boards, new_board, save_board, source_origin_id
 from .visuals import EvidenceMap, export_citations, format_citation, research_report
 
@@ -975,5 +975,5 @@ class ResearchDesk(tk.Frame):
         return result
 
 
-APP = AppSpec('research-desk', 'Research Desk', 'Connect claims, sources, evidence, and open questions.',
+APP = AppInfo('research-desk', 'Research Desk', 'Connect claims, sources, evidence, and open questions.',
               'RD', ResearchDesk, 'search')

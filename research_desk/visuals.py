@@ -4,8 +4,8 @@ import re
 import tkinter as tk
 from tkinter import ttk
 
-from hos.shell import caption
-from hos.theme import BG, BORDER, BODY, FIELD, INK, INPUT_BORDER, MUTED, SELECT, SURFACE
+from research_desk.ui import caption
+from research_desk.theme import BG, BORDER, BODY, FIELD, INK, INPUT_BORDER, MUTED, SELECT, SURFACE
 from .store import RELATIONS
 
 

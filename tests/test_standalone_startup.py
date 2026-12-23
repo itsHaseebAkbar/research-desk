@@ -1,6 +1,8 @@
 """Exercise the actual standalone app entry with a private, disposable board."""
 from contextlib import redirect_stdout
 import io
+import os
+import sys
 from pathlib import Path
 import runpy
 from tempfile import TemporaryDirectory
@@ -8,7 +10,7 @@ import tkinter as tk
 import unittest
 from unittest.mock import patch
 
-from apps.research.store import new_board, save_board
+from research_desk.store import new_board, save_board
 
 BASE = Path(__file__).resolve().parents[1]
 
@@ -21,6 +23,39 @@ class StandaloneStartupTests(unittest.TestCase):
             app['main'](['--help'])
         self.assertEqual(seen.exception.code, 0)
         self.assertIn('--workspace', out.getvalue())
+
+    def test_frozen_data_defaults_to_executable_folder_not_extraction(self):
+        app = runpy.run_path(str(BASE / 'app.pyw'))
+        with TemporaryDirectory(dir=BASE / 'tests', prefix='standalone-') as fixture:
+            parent = Path(fixture)
+            executable = parent / 'portable' / 'Research-Desk.exe'
+            extraction = parent / 'extraction'
+            with patch.object(sys, 'frozen', True, create=True), patch.object(
+                    sys, 'executable', str(executable)), patch.object(
+                    sys, '_MEIPASS', str(extraction), create=True):
+                self.assertEqual(app['default_workspace'](), executable.parent / 'Research Desk Data')
+                self.assertFalse(extraction.exists())
+                with patch.dict(os.environ, {'LOCALAPPDATA': str(parent / 'profile')}), patch.dict(
+                        app['default_workspace'].__globals__, {
+                            'writable_directory': lambda path: (
+                                (_ for _ in ()).throw(PermissionError('fixture'))
+                                if path == executable.parent / 'Research Desk Data' else path)
+                        }):
+                    self.assertEqual(app['default_workspace'](), parent / 'profile' / 'Research Desk')
+
+    def test_smoke_protects_nonempty_workspace(self):
+        app = runpy.run_path(str(BASE / 'app.pyw'))
+        with TemporaryDirectory(dir=BASE / 'tests', prefix='standalone-') as fixture:
+            existing = Path(fixture) / 'existing.txt'
+            existing.write_text('do not modify', encoding='utf-8')
+            self.assertEqual(app['main'](['--smoke-test', '--workspace', fixture]), 1)
+            self.assertEqual(existing.read_text(encoding='utf-8'), 'do not modify')
+
+    def test_synthetic_smoke(self):
+        app = runpy.run_path(str(BASE / 'app.pyw'))
+        with TemporaryDirectory(dir=BASE / 'tests', prefix='standalone-') as fixture:
+            self.assertEqual(app['main'](['--smoke-test', '--workspace', fixture]), 0)
+            self.assertTrue((Path(fixture) / 'writing-studio' / 'research.json').exists())
 
     def test_native_entry_opens_research_desk_directly(self):
         app = runpy.run_path(str(BASE / 'app.pyw'))

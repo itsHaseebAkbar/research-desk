@@ -7,10 +7,10 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from apps.capture.store import add_capture, attach_capture
-from apps.research.store import (attach_research_sources, linked_research_source_ids, load_boards,
+from research_desk.captures import add_capture, attach_capture
+from research_desk.store import (attach_research_sources, linked_research_source_ids, load_boards,
                                  new_board, save_board, source_origin_id)
-from apps.writing.store import Store, draft, encode, new_workspace, validate
+from workspace_fixture import Store, draft, encode, new_workspace, validate
 
 
 def row(**fields):
@@ -20,7 +20,7 @@ def row(**fields):
 class ResearchDeskTests(unittest.TestCase):
     def setUp(self):
         tests = Path(__file__).resolve().parent
-        temp = self.enterContext(TemporaryDirectory(prefix='hos-research-tests-', dir=tests))
+        temp = self.enterContext(TemporaryDirectory(prefix='research-tests-', dir=tests))
         self.root = Path(temp).resolve()
         self.assertTrue(self.root.is_relative_to(tests))
         self.enterContext(patch('socket.create_connection', side_effect=AssertionError('Network disabled')))

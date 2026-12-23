@@ -3,8 +3,8 @@ import tkinter as tk
 from types import SimpleNamespace
 import unittest
 
-from apps.research.store import RELATIONS, new_board
-from apps.research.visuals import EvidenceMap, export_citations, format_citation, research_report
+from research_desk.store import RELATIONS, new_board
+from research_desk.visuals import EvidenceMap, export_citations, format_citation, research_report
 
 
 def fixture():

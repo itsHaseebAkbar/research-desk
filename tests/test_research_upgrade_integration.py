@@ -9,11 +9,11 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from apps.research.app import ResearchDesk
-from apps.research.store import attach_research_sources, load_boards, new_board, save_board
-from apps.research.visuals import EvidenceMap, export_citations, research_report
-from apps.writing.store import Store, draft, encode, new_workspace, validate
-from hos.shell import Context, configure
+from research_desk.app import ResearchDesk
+from research_desk.store import attach_research_sources, load_boards, new_board, save_board
+from research_desk.visuals import EvidenceMap, export_citations, research_report
+from workspace_fixture import Store, draft, encode, new_workspace, validate
+from research_desk.ui import Context, configure
 
 
 def item(**fields):
@@ -41,7 +41,7 @@ def board_fixture():
 class ResearchUpgradeIntegrationTests(unittest.TestCase):
     def setUp(self):
         tests = Path(__file__).resolve().parent
-        temp = self.enterContext(TemporaryDirectory(dir=tests, prefix='hos-research-upgrade-'))
+        temp = self.enterContext(TemporaryDirectory(dir=tests, prefix='research-upgrade-'))
         self.root = Path(temp).resolve()
         self.assertTrue(self.root.is_relative_to(tests))
         self.enterContext(patch('socket.create_connection', side_effect=AssertionError('Offline test')))
@@ -137,7 +137,7 @@ class ResearchUpgradeIntegrationTests(unittest.TestCase):
 
         open_tab('Report')
         output = self.root / 'report.md'
-        with patch('apps.research.app.filedialog.asksaveasfilename', return_value=str(output)):
+        with patch('research_desk.app.filedialog.asksaveasfilename', return_value=str(output)):
             desk.export_board()
             self.assertIn('A change does not by itself establish causation.', output.read_text(encoding='utf-8'))
             with patch.object(desk, '_error') as error:
@@ -167,7 +167,7 @@ class ResearchUpgradeIntegrationTests(unittest.TestCase):
         source_tab = next(tab for tab in desk.tab.tabs() if 'source' in desk.tab.tab(tab, 'text').casefold())
         desk.tab.select(source_tab)
         gui.update()
-        with patch('apps.research.app.messagebox.askyesno', return_value=True), \
+        with patch('research_desk.app.messagebox.askyesno', return_value=True), \
                 patch.object(desk, '_error', side_effect=AssertionError('Unexpected native UI error')):
             desk.tab_tables['sources'].selection_set(board['sources'][0]['id'])
             desk.remove_item('sources')

@@ -1,0 +1,1 @@
+"""Research Desk desktop application."""

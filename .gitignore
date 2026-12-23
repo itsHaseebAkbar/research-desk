@@ -5,3 +5,8 @@ __pycache__/
 *.writing-studio.json
 /tests/standalone-*/
 .DS_Store
+
+/build/
+/dist/
+/*.spec
+/Research Desk Data/

@@ -1,4 +1,4 @@
-"""Local project records and recoverable, atomic writes."""
+"""Legacy shared-workspace implementation, retained only for compatibility tests."""
 from collections import defaultdict
 from contextlib import ExitStack
 import copy
@@ -10,8 +10,8 @@ import tempfile
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from apps.capture.store import CAPTURES, capture_lock, load_captures, validate_capture_id, validate_captures
-from apps.research.store import RESEARCH, load_boards, research_lock, validate_boards, validate_research_id, validate_citation_fields
+from research_desk.captures import CAPTURES, capture_lock, load_captures, validate_capture_id, validate_captures
+from research_desk.store import RESEARCH, load_boards, research_lock, validate_boards, validate_research_id, validate_citation_fields
 
 MASTER = 'master.json'
 JOURNAL = '.pending-write.json'
@@ -154,7 +154,7 @@ def encode(obj):
 
 def atomic_write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix='.hos-', suffix='.tmp', dir=path.parent)
+    fd, tmp = tempfile.mkstemp(prefix='.compat-', suffix='.tmp', dir=path.parent)
     try:
         with os.fdopen(fd, 'wb') as f:
             f.write(text.encode('utf-8'))
@@ -243,7 +243,7 @@ class Store:
                 raise ValueError('Invalid pending record.')
             current=target.read_text(encoding='utf-8') if target.is_file() else None
             if current not in (change.get('old'),change['next']):
-                raise OSError('Storage files changed outside H OS. No recovery files were overwritten.')
+                raise OSError('Storage files changed outside the workspace. No recovery files were overwritten.')
         for name, change in sorted(entries.items(),key=lambda item:item[0]==MASTER):
             target=self.path(name)
             if not target.is_file() or target.read_text(encoding='utf-8')!=change['next']:
@@ -267,7 +267,7 @@ class Store:
             return json.loads(raw)
         top=get(MASTER)
         if top.get('format')!='hos-writing-files' or top.get('schemaVersion')!=1:
-            raise ValueError('Unrecognized H OS catalog. Existing files were not changed.')
+            raise ValueError('Unrecognized legacy workspace catalog. Existing files were not changed.')
         p={k:top[k] for k in ('id','title','updatedAt')} | dict(format='writing-studio',schemaVersion=1,series=[],documents=[],ideas=top.get('ideas',[]))
         def read_docs(base,cards,gid=None,sid=None):
             for c in cards:
@@ -337,10 +337,10 @@ class Store:
         master=self.path(MASTER)
         on_disk=master.read_text(encoding='utf-8') if master.is_file() else None
         if on_disk!=self.baseline.get(MASTER):
-            raise OSError('The master catalog changed outside H OS. Restart before continuing.')
+            raise OSError('The master catalog changed outside the workspace. Restart before continuing.')
         for name,ch in changes.items():
             target=self.path(name)
             current=target.read_text(encoding='utf-8') if target.is_file() else None
-            if current!=ch['old']:raise OSError('A project file changed outside H OS.')
+            if current!=ch['old']:raise OSError('A project file changed outside the workspace.')
         atomic_write(self.path(JOURNAL),encode(dict(format='hos-writing-txn',changes=changes)))
         self.apply_pending(module_locks_held=module_locks_held)
